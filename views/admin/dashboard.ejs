@@ -1,0 +1,180 @@
+<%- include('../partials/head') %>
+
+<section class="page-heading inline">
+  <div>
+    <p class="eyebrow">Operations center</p>
+    <h1>Admin dashboard</h1>
+    <p class="muted intro">Monitor bookings, manage inventory, and respond to guest feedback from one place.</p>
+  </div>
+  <div class="quick-actions">
+    <a class="button small" href="/admin/rooms/new">Add room</a>
+    <a class="button small secondary" href="/rooms">View site</a>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <article class="stat-card">
+    <span class="muted">Total revenue</span>
+    <strong>$<%= Number(stats.total_revenue).toFixed(0) %></strong>
+    <span class="stat-note">From confirmed bookings</span>
+  </article>
+  <article class="stat-card">
+    <span class="muted">Confirmed stays</span>
+    <strong><%= stats.confirmed_bookings %></strong>
+    <span class="stat-note"><%= stats.upcoming_check_ins %> checking in this week</span>
+  </article>
+  <article class="stat-card highlight">
+    <span class="muted">Awaiting payment</span>
+    <strong><%= stats.pending_payments %></strong>
+    <span class="stat-note">Reservations not yet paid</span>
+  </article>
+  <article class="stat-card">
+    <span class="muted">Rooms live</span>
+    <strong><%= roomSummary.available %> / <%= roomSummary.total %></strong>
+    <span class="stat-note">Avg $<%= Number(roomSummary.avg_price || 0).toFixed(0) %> / night</span>
+  </article>
+  <article class="stat-card">
+    <span class="muted">Guest reviews</span>
+    <strong><%= reviews.length %></strong>
+    <span class="stat-note">Moderate feedback below</span>
+  </article>
+  <article class="stat-card">
+    <span class="muted">Cancelled</span>
+    <strong><%= stats.cancelled_bookings %></strong>
+    <span class="stat-note">All-time cancellations</span>
+  </article>
+</section>
+
+<% if (pendingBookings.length || roomSummary.unavailable > 0) { %>
+<section class="panel attention-panel">
+  <h2>Needs attention</h2>
+  <ul class="attention-list">
+    <% if (pendingBookings.length) { %>
+      <li><strong><%= pendingBookings.length %></strong> booking<%= pendingBookings.length === 1 ? '' : 's' %> waiting for payment — follow up before the 1-hour hold expires.</li>
+    <% } %>
+    <% if (roomSummary.unavailable > 0) { %>
+      <li><strong><%= roomSummary.unavailable %></strong> room<%= roomSummary.unavailable === 1 ? '' : 's' %> marked unavailable — guests cannot book them until re-enabled.</li>
+    <% } %>
+  </ul>
+</section>
+<% } %>
+
+<% if (upcomingBookings.length) { %>
+<section class="panel">
+  <h2>Arriving this week</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Guest</th><th>Room</th><th>Check in</th><th>Check out</th><th>Guests</th><th>Total</th></tr></thead>
+      <tbody>
+        <% upcomingBookings.forEach((booking) => { %>
+          <tr>
+            <td><%= booking.user_name %></td>
+            <td><%= booking.room_title %></td>
+            <td><%= booking.check_in.toISOString ? booking.check_in.toISOString().slice(0, 10) : booking.check_in %></td>
+            <td><%= booking.check_out.toISOString ? booking.check_out.toISOString().slice(0, 10) : booking.check_out %></td>
+            <td><%= booking.guests %></td>
+            <td>$<%= Number(booking.total_amount).toFixed(2) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<% } %>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>All bookings</h2>
+    <span class="muted"><%= bookings.length %> total</span>
+  </div>
+  <% if (bookings.length) { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Guest</th><th>Room</th><th>Dates</th><th>Status</th><th>Payment</th><th>Total</th><th></th></tr></thead>
+        <tbody>
+          <% bookings.forEach((booking) => { %>
+            <tr>
+              <td><%= booking.user_name %><br><span class="muted"><%= booking.email %></span></td>
+              <td><%= booking.room_title %></td>
+              <td><%= booking.check_in.toISOString ? booking.check_in.toISOString().slice(0, 10) : booking.check_in %> → <%= booking.check_out.toISOString ? booking.check_out.toISOString().slice(0, 10) : booking.check_out %></td>
+              <td><span class="status <%= booking.status %>"><%= booking.status.replace('_', ' ') %></span></td>
+              <td><%= booking.payment_status || 'pending' %></td>
+              <td>$<%= Number(booking.total_amount).toFixed(2) %></td>
+              <td>
+                <% if (['pending_payment', 'confirmed'].includes(booking.status)) { %>
+                  <form action="/admin/bookings/<%= booking.id %>/cancel" method="post">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="link-button danger" type="submit">Cancel</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="muted">No bookings yet. Once guests reserve rooms, they will appear here.</p>
+  <% } %>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Room inventory</h2>
+    <a href="/admin/rooms/new">Add room</a>
+  </div>
+  <% if (rooms.length) { %>
+    <div class="room-grid admin">
+      <% rooms.forEach((room) => { %>
+        <article class="room-card">
+          <img src="<%= room.image_url %>" alt="<%= room.title %>">
+          <div>
+            <div class="room-card-head">
+              <h3><%= room.title %></h3>
+              <span class="status <%= room.is_available ? 'confirmed' : 'cancelled' %>"><%= room.is_available ? 'Live' : 'Hidden' %></span>
+            </div>
+            <p class="muted"><%= room.room_type %> · $<%= Number(room.price_per_night).toFixed(0) %> / night · <%= room.capacity %> guests</p>
+            <div class="card-actions">
+              <a href="/rooms/<%= room.slug %>">View</a>
+              <a href="/admin/rooms/<%= room.id %>/edit">Edit</a>
+              <form action="/admin/rooms/<%= room.id %>" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="_method" value="DELETE">
+                <button class="link-button danger" type="submit">Delete</button>
+              </form>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <p class="muted">No rooms listed yet. <a href="/admin/rooms/new">Add your first room</a> to start taking bookings.</p>
+  <% } %>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Guest reviews</h2>
+    <span class="muted"><%= reviews.length %> published</span>
+  </div>
+  <% if (reviews.length) { %>
+    <div class="review-list">
+      <% reviews.forEach((review) => { %>
+        <article>
+          <strong><%= review.room_title %></strong>
+          <span><%= review.user_name %> · ★ <%= review.rating %></span>
+          <p><%= review.comment %></p>
+          <form action="/admin/reviews/<%= review.id %>" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="_method" value="DELETE">
+            <button class="link-button danger" type="submit">Delete review</button>
+          </form>
+        </article>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <p class="muted">No reviews yet. They will show up after guests complete a stay.</p>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,19 @@
+<%- include('../partials/head') %>
+
+<section class="auth-shell">
+  <form class="form-panel" action="/bookings/<%= booking.id %>/pay" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h1>Complete payment</h1>
+    <p><strong><%= booking.room_title %></strong></p>
+    <p><%= booking.check_in.toISOString ? booking.check_in.toISOString().slice(0,10) : booking.check_in %> to <%= booking.check_out.toISOString ? booking.check_out.toISOString().slice(0,10) : booking.check_out %></p>
+    <p class="price">$<%= Number(booking.total_amount).toFixed(2) %></p>
+    <% if (booking.status === 'pending_payment') { %>
+      <p class="timer" data-countdown="<%= new Date(booking.reserved_until).toISOString() %>">Calculating time left...</p>
+      <button class="button" type="submit">Pay now</button>
+    <% } else { %>
+      <p class="status <%= booking.status %>"><%= booking.status.replace('_', ' ') %></p>
+    <% } %>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>

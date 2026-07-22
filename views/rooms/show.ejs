@@ -1,0 +1,66 @@
+<%- include('../partials/head') %>
+
+<section class="detail-layout">
+  <div class="room-gallery" data-gallery>
+    <% room.images.forEach((image, index) => { %>
+      <img class="<%= index === 0 ? 'active' : '' %>" src="<%= image.image_url %>" alt="<%= image.alt_text %>">
+    <% }) %>
+    <% if (room.images.length > 1) { %>
+      <button type="button" data-gallery-prev aria-label="Previous image">‹</button>
+      <button type="button" data-gallery-next aria-label="Next image">›</button>
+    <% } %>
+  </div>
+  <aside class="booking-panel">
+    <p class="eyebrow"><%= room.room_type %></p>
+    <h1><%= room.title %></h1>
+    <p class="stars">★ <%= room.average_rating %> <span>(<%= room.rating_count %> ratings)</span></p>
+    <p class="price">$<%= Number(room.price_per_night).toFixed(2) %> per night</p>
+    <p><%= room.is_available ? 'Available for booking' : 'Currently unavailable' %></p>
+    <form action="/bookings" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="room_id" value="<%= room.id %>">
+      <label>Check in<input name="check_in" type="date" required></label>
+      <label>Check out<input name="check_out" type="date" required></label>
+      <label>Guests<input name="guests" type="number" min="1" max="<%= room.capacity %>" value="1" required></label>
+      <button class="button" type="submit" <%= room.is_available ? '' : 'disabled' %>>Book Room</button>
+    </form>
+  </aside>
+</section>
+
+<section class="content-section">
+  <h2>Room details</h2>
+  <p><%= room.description %></p>
+  <div class="spec-grid">
+    <div><strong>Capacity</strong><span><%= room.capacity %> guests</span></div>
+    <div><strong>Type</strong><span><%= room.room_type %></span></div>
+    <div><strong>Amenities</strong><span><%= room.amenities.join(', ') %></span></div>
+  </div>
+</section>
+
+<section class="content-section">
+  <h2>Reviews</h2>
+  <% if (reviewBooking) { %>
+    <form class="review-form" action="/rooms/<%= room.slug %>/reviews" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Rating
+        <select name="rating" required>
+          <% [5,4,3,2,1].forEach((rating) => { %><option value="<%= rating %>"><%= rating %> stars</option><% }) %>
+        </select>
+      </label>
+      <label>Comment<textarea name="comment" rows="4" minlength="8" required></textarea></label>
+      <button class="button small" type="submit">Post review</button>
+    </form>
+  <% } %>
+  <div class="review-list">
+    <% reviews.forEach((review) => { %>
+      <article>
+        <strong><%= review.name %></strong>
+        <span class="stars">★ <%= review.rating || 'New' %></span>
+        <p><%= review.comment %></p>
+      </article>
+    <% }) %>
+    <% if (!reviews.length) { %><p class="muted">No reviews yet.</p><% } %>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,55 @@
+<%- include('../partials/head') %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Available stays</p>
+    <h1>Explore rooms</h1>
+  </div>
+</section>
+
+<form class="filters" method="get" action="/rooms">
+  <input name="q" placeholder="Search rooms" value="<%= filters.q || '' %>">
+  <select name="type">
+    <option value="">All types</option>
+    <% types.forEach((type) => { %>
+      <option value="<%= type %>" <%= filters.type === type ? 'selected' : '' %>><%= type %></option>
+    <% }) %>
+  </select>
+  <input name="maxPrice" type="number" min="0" placeholder="Max price" value="<%= filters.maxPrice || '' %>">
+  <select name="available">
+    <option value="">Any availability</option>
+    <option value="true" <%= filters.available === 'true' ? 'selected' : '' %>>Available only</option>
+  </select>
+  <select name="minRating">
+    <option value="">Any rating</option>
+    <% [5,4,3,2,1].forEach((rating) => { %>
+      <option value="<%= rating %>" <%= Number(filters.minRating) === rating ? 'selected' : '' %>><%= rating %>+ stars</option>
+    <% }) %>
+  </select>
+  <button class="button small" type="submit">Filter</button>
+</form>
+
+<section class="room-grid">
+  <% rooms.forEach((room) => { %>
+    <article class="room-card">
+      <img src="<%= room.image_url || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80' %>" alt="<%= room.title %>">
+      <div>
+        <div class="room-card-head">
+          <h2><%= room.title %></h2>
+          <span class="price">$<%= Number(room.price_per_night).toFixed(0) %>/night</span>
+        </div>
+        <p class="muted"><%= room.room_type %> · <%= room.is_available ? 'Available' : 'Unavailable' %></p>
+        <p class="stars">★ <%= room.average_rating %> <span>(<%= room.rating_count %>)</span></p>
+        <a class="button secondary" href="/rooms/<%= room.slug %>">View Details</a>
+      </div>
+    </article>
+  <% }) %>
+</section>
+
+<nav class="pagination">
+  <% if (page > 1) { %><a href="/rooms?page=<%= page - 1 %>">Previous</a><% } %>
+  <span>Page <%= page %> of <%= totalPages %></span>
+  <% if (page < totalPages) { %><a href="/rooms?page=<%= page + 1 %>">Next</a><% } %>
+</nav>
+
+<%- include('../partials/footer') %>

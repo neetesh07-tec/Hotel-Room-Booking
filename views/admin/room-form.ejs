@@ -1,0 +1,24 @@
+<%- include('../partials/head') %>
+
+<section class="auth-shell wide">
+  <form class="form-panel" action="<%= action %>" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% if (method && method !== 'POST') { %><input type="hidden" name="_method" value="<%= method %>"><% } %>
+    <h1><%= room ? 'Edit room' : 'Add room' %></h1>
+    <label>Title<input name="title" value="<%= room ? room.title : '' %>" required></label>
+    <label>Description<textarea name="description" rows="5" required><%= room ? room.description : '' %></textarea></label>
+    <div class="form-row">
+      <label>Type<input name="room_type" value="<%= room ? room.room_type : '' %>" required></label>
+      <label>Price<input name="price_per_night" type="number" min="0" step="0.01" value="<%= room ? room.price_per_night : '' %>" required></label>
+      <label>Capacity<input name="capacity" type="number" min="1" value="<%= room ? room.capacity : 2 %>" required></label>
+    </div>
+    <label>Amenities<input name="amenities" value="<%= room ? room.amenities.join(', ') : '' %>" placeholder="Wi-Fi, Breakfast, Balcony"></label>
+    <label class="checkbox"><input type="checkbox" name="is_available" <%= !room || room.is_available ? 'checked' : '' %>> Available</label>
+    <label>Images<input name="images" type="file" accept="image/*" multiple <%= room ? '' : 'required' %>></label>
+    <p class="muted">New rooms require at least 3 images. Existing rooms keep their images unless new ones are uploaded.</p>
+    <button class="button" type="submit">Save room</button>
+    <a class="button small" href="/admin">Back to admin</a>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>

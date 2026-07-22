@@ -1,0 +1,52 @@
+<%- include('../partials/head') %>
+
+<section class="dashboard-grid">
+  <form class="form-panel compact" action="/dashboard/profile" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <p class="eyebrow">Your account</p>
+    <h1>My dashboard</h1>
+    <p class="muted intro">Update your profile and track upcoming stays, payments, and cancellations.</p>
+    <label>Name<input name="name" value="<%= currentUser.name %>" required></label>
+    <label>Email<input value="<%= currentUser.email %>" disabled></label>
+    <label>Phone<input name="phone" value="<%= currentUser.phone || '' %>"></label>
+    <button class="button small" type="submit">Save</button>
+  </form>
+  <section class="panel">
+    <h2>My bookings</h2>
+    <% if (!bookings.length) { %>
+      <p class="muted">You have no bookings yet. <a href="/rooms">Browse rooms</a> to plan your next stay.</p>
+    <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Room</th><th>Dates</th><th>Status</th><th>Payment</th><th></th></tr></thead>
+        <tbody>
+          <% bookings.forEach((booking) => { %>
+            <tr>
+              <td><a href="/rooms/<%= booking.room_slug %>"><%= booking.room_title %></a></td>
+              <td><%= booking.check_in.toISOString ? booking.check_in.toISOString().slice(0,10) : booking.check_in %> → <%= booking.check_out.toISOString ? booking.check_out.toISOString().slice(0,10) : booking.check_out %></td>
+              <td><span class="status <%= booking.status %>"><%= booking.status.replace('_', ' ') %></span></td>
+              <td>
+                <% if (booking.status === 'pending_payment') { %>
+                  <a href="/bookings/<%= booking.id %>/payment" data-countdown="<%= new Date(booking.reserved_until).toISOString() %>">Pay now</a>
+                <% } else { %>
+                  $<%= Number(booking.total_amount).toFixed(2) %>
+                <% } %>
+              </td>
+              <td>
+                <% if (['pending_payment', 'confirmed'].includes(booking.status)) { %>
+                  <form action="/bookings/<%= booking.id %>/cancel" method="post">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="link-button danger" type="submit">Cancel</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </section>
+</section>
+
+<%- include('../partials/footer') %>

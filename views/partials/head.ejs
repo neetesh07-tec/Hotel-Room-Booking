@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? `${title} | ${siteName}` : siteName %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Roomly</a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-label="Open navigation">☰</button>
+    <nav class="site-nav" data-nav>
+      <% if (currentUser) { %>
+        <a href="/rooms">Rooms</a>
+        <% if (currentUser.role === 'admin') { %>
+          <a href="/admin">Dashboard</a>
+          <a href="/admin/rooms/new">Add room</a>
+        <% } else { %>
+          <a href="/dashboard">Dashboard</a>
+        <% } %>
+        <form action="/logout" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="link-button" type="submit">Logout</button>
+        </form>
+      <% } else { %>
+        <a href="/login">Log in</a>
+        <a class="button small" href="/register">Sign up</a>
+      <% } %>
+    </nav>
+  </header>
+  <main>
+    <% if (success && success.length) { %>
+      <div class="flash success"><%= success.join(' ') %></div>
+    <% } %>
+    <% if (error && error.length) { %>
+      <div class="flash error"><%= error.join(' ') %></div>
+    <% } %>
